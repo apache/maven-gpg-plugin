@@ -18,9 +18,9 @@
  */
 package org.apache.maven.plugins.gpg.it;
 
-import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 
 import org.apache.maven.executor.ExecutorRequest;
 import org.apache.maven.executor.ExecutorResult;
@@ -33,7 +33,7 @@ class GpgSignAttachedMojoIT extends ITSupport {
     @Test
     void interactiveWithoutPassphrase() throws Exception {
         // given
-        final File pomFile =
+        final Path pomFile =
                 InvokerTestUtils.getTestResource("/it/sign-release-without-passphrase-interactive/pom.xml");
         // require Maven interactive mode
         final ExecutorRequest.Builder request =
@@ -43,8 +43,7 @@ class GpgSignAttachedMojoIT extends ITSupport {
         final BuildResult result = InvokerTestUtils.executeRequest(request, mavenHome, localRepository);
 
         final ExecutorResult executorResult = result.getExecutorResult();
-        final String buildLogContent =
-                new String(Files.readAllBytes(result.getBuildLog().toPath()), StandardCharsets.UTF_8);
+        final String buildLogContent = new String(Files.readAllBytes(result.getBuildLog()), StandardCharsets.UTF_8);
 
         // then
         assertNotEquals(0, executorResult.exitCode().orElse(0), "Maven execution must fail");
