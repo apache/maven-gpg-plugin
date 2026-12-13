@@ -18,21 +18,21 @@
  */
 package org.apache.maven.plugins.gpg.it;
 
-import java.io.File;
+import java.nio.file.Path;
 
 import org.apache.maven.executor.ExecutorResult;
 
 public class BuildResult {
 
-    private final File buildLog;
+    private final Path buildLog;
     private final ExecutorResult executorResult;
 
-    public BuildResult(final File buildLog, final ExecutorResult executorResult) {
+    public BuildResult(final Path buildLog, final ExecutorResult executorResult) {
         this.buildLog = buildLog;
         this.executorResult = executorResult;
     }
 
-    public File getBuildLog() {
+    public Path getBuildLog() {
         return buildLog;
     }
 
