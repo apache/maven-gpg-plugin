@@ -18,7 +18,9 @@
  */
 package org.apache.maven.plugins.gpg.it;
 
-import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.Collection;
 
@@ -28,7 +30,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class GpgSignArtifactIT extends ITSupport {
@@ -62,20 +63,19 @@ public class GpgSignArtifactIT extends ITSupport {
     void placementOfArtifactInOutputDirectory(String pomPath, String expectedFileLocation, String[] expectedFiles)
             throws Exception {
         // given
-        final File pomFile = InvokerTestUtils.getTestResource(pomPath);
+        final Path pomFile = InvokerTestUtils.getTestResource(pomPath);
         final ExecutorRequest.Builder request =
                 InvokerTestUtils.createRequest(pomFile, mavenUserSettings, gpgHome, "gpg", true);
-        final File integrationTestRootDirectory = new File(pomFile.getParent());
-        final File expectedOutputDirectory = new File(integrationTestRootDirectory + expectedFileLocation);
+        final Path integrationTestRootDirectory = pomFile.getParent();
+        final Path expectedOutputDirectory = Paths.get(integrationTestRootDirectory + expectedFileLocation);
 
         // when
         InvokerTestUtils.executeRequest(request, mavenHome, localRepository);
 
         // then
-        assertTrue(expectedOutputDirectory.isDirectory());
+        assertTrue(Files.isDirectory(expectedOutputDirectory));
 
-        String[] outputFiles = expectedOutputDirectory.list();
-        assertNotNull(outputFiles);
+        String[] outputFiles = InvokerTestUtils.listNames(expectedOutputDirectory);
 
         Arrays.sort(outputFiles);
         Arrays.sort(expectedFiles);
@@ -85,23 +85,22 @@ public class GpgSignArtifactIT extends ITSupport {
     @Test
     void worstPracticesStillWork() throws Exception {
         // given
-        final File pomFile = InvokerTestUtils.getTestResource("/it/sign-release-in-same-dir/pom.xml");
+        final Path pomFile = InvokerTestUtils.getTestResource("/it/sign-release-in-same-dir/pom.xml");
         final ExecutorRequest.Builder request =
                 InvokerTestUtils.createRequest(pomFile, mavenUserSettings, gpgHome, "gpg", false);
         request.argument("-Dgpg.bestPractices=false");
         request.argument("-Dgpg.passphrase=TEST");
 
-        final File integrationTestRootDirectory = new File(pomFile.getParent());
-        final File expectedOutputDirectory = new File(integrationTestRootDirectory + "/target/tarballs/");
+        final Path integrationTestRootDirectory = pomFile.getParent();
+        final Path expectedOutputDirectory = Paths.get(integrationTestRootDirectory + "/target/tarballs/");
 
         // when
         InvokerTestUtils.executeRequest(request, mavenHome, localRepository);
 
         // then
-        assertTrue(expectedOutputDirectory.isDirectory());
+        assertTrue(Files.isDirectory(expectedOutputDirectory));
 
-        String[] outputFiles = expectedOutputDirectory.list();
-        assertNotNull(outputFiles);
+        String[] outputFiles = InvokerTestUtils.listNames(expectedOutputDirectory);
 
         String[] expectedFiles =
                 new String[] {"sign-release-in-same-dir-1.0.jar", "sign-release-in-same-dir-1.0.jar.asc"};

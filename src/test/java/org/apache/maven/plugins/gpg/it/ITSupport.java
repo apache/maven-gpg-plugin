@@ -18,21 +18,22 @@
  */
 package org.apache.maven.plugins.gpg.it;
 
-import java.io.File;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 import org.junit.jupiter.api.BeforeEach;
 
 public abstract class ITSupport {
-    protected File mavenHome;
-    protected File localRepository;
-    protected File mavenUserSettings;
-    protected File gpgHome;
+    protected Path mavenHome;
+    protected Path localRepository;
+    protected Path mavenUserSettings;
+    protected Path gpgHome;
 
     @BeforeEach
     public void prepare() throws Exception {
-        this.mavenHome = new File(System.getProperty("maven.home"));
-        this.localRepository = new File(System.getProperty("localRepositoryPath"));
+        this.mavenHome = Paths.get(System.getProperty("maven.home"));
+        this.localRepository = Paths.get(System.getProperty("localRepositoryPath"));
         this.mavenUserSettings = InvokerTestUtils.getTestResource(System.getProperty("settingsFile"));
-        this.gpgHome = new File(System.getProperty("gpg.homedir"));
+        this.gpgHome = Paths.get(System.getProperty("gpg.homedir"));
     }
 }
